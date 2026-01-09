@@ -34,6 +34,28 @@ class LinearLayer(Layer):
         self.gradient = [dw, db]
         return gradient @ self.w
     
+    
+class L2LinearLayer(Layer):
+    def __init__(self, input_size, output_size, l2_lambda=0.01):
+        super().__init__()
+        self.ni = input_size
+        self.no = output_size
+        self.l2_lambda = l2_lambda
+        self.w = torch.randn(output_size, input_size) * 0.1
+        self.b = torch.randn(output_size) * 0.1
+        self.cur_input = None
+        self.parameters = [self.w, self.b]
+
+    def forward(self, x):
+        self.cur_input = x
+        return (x @ self.w.t()) + self.b
+    
+    def backward(self, gradient):
+        dw = gradient.t() @ self.cur_input + self.l2_lambda * self.w
+        db = gradient
+        self.gradient = [dw, db]
+        return gradient @ self.w
+    
 
 class ReLULayer(Layer):
     def __init__(self):
@@ -104,3 +126,4 @@ class SoftmaxOutputLayer(Layer):
     
     def backward(self, target):
         return self.probs - target
+    
